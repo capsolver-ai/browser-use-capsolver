@@ -1,20 +1,9 @@
 {
   "name": "browser-use-capsolver",
   "owner": "capsolver-ai",
-  "description": "Official CapSolver tools for Browser Use agents \u2014 detect, solve, recover, and continue browser tasks.",
-  "homepage": "https://docs.capsolver.com/en/guide/ai/capsolver-for-ai-agents/",
-  "topics": [
-    "capsolver",
-    "browser-use",
-    "browser-automation",
-    "ai-agents",
-    "captcha",
-    "agent-tools",
-    "playwright",
-    "python",
-    "llm",
-    "web-automation"
-  ],
-  "visibility": "public",
-  "status": "publish-now"
+  "description": "Runnable Browser Use examples for calling CapSolver Agent tools in authorized browser workflows.",
+  "homepage": "https://docs.capsolver.com/en/guide/ai/agent-tools/",
+  "topics": ["capsolver", "browser-use", "ai-agents", "agent-tools", "browser-automation", "captcha", "examples", "python", "llm", "web-automation"],
+  "visibility": "private",
+  "status": "demo"
 }

@@ -1,5 +1,7 @@
 # Examples
 
-Examples must be runnable and safe to share. Copy .env.example to .env, provide your own keys, and use only pages and accounts you are authorized to automate.
+`quickstart.py` registers two Browser Use actions backed by the public `capsolver-agent` API: `solve_captcha` and `get_balance`.
 
-Released adapters should provide minimal setup, token mode, browser recovery where applicable, and structured error handling.
+The example contains no Browser Use-specific CapSolver package. Browser Use supplies the agent runtime, while `capsolver-agent` supplies schemas and execution.
+
+Run it from the repository root after installing `requirements.txt` and exporting the variables shown in `.env.example`.
