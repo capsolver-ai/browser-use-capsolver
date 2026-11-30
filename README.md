@@ -1,10 +1,19 @@
 # Browser Use + CapSolver Agent examples
 
+
+> [!IMPORTANT]
+> **Legacy integration examples.** This repository uses the retired `capsolver-agent` / `capsolver-core` packages. The examples below are historical references, not the current installation path.
+>
+> For new integrations, use the standalone [CapSolver MCP server](https://github.com/capsolver-ai/capsolver-mcp) and the current [Getting Started](https://docs.capsolver.com/en/guide/mcp/getting-started/), [Tools & Coverage](https://docs.capsolver.com/en/guide/mcp/tools-and-coverage/), and [Troubleshooting](https://docs.capsolver.com/en/guide/mcp/troubleshooting/) guides.
+>
+> `capsolver-mcp` is not a drop-in replacement for the Python imports shown below. These framework examples still need migration and validation before use with the new MCP server.
+
+
 [![Demo repository](https://img.shields.io/badge/type-runnable%20demo-0A7BBB)](#repository-scope)
 [![CI](https://github.com/capsolver-ai/browser-use-capsolver/actions/workflows/ci.yml/badge.svg)](https://github.com/capsolver-ai/browser-use-capsolver/actions/workflows/ci.yml)
 [![License: ISC](https://img.shields.io/badge/license-ISC-green.svg)](LICENSE)
 
-Runnable examples showing how a Browser Use agent can call the official [`capsolver-agent`](https://github.com/capsolver-ai/capsolver-agent) tools when a supported CAPTCHA interrupts an authorized browser task.
+Runnable examples showing how a Browser Use agent can call the official `capsolver-agent` (retired) tools when a supported CAPTCHA interrupts an authorized browser task.
 
 > This is an examples repository. It is not a separately published Python package and does not contain another CapSolver SDK.
 
@@ -85,9 +94,7 @@ tests/test_demo.py        Offline structure and syntax checks
 
 ## Documentation
 
-- [CapSolver for AI agents](https://docs.capsolver.com/en/guide/ai/capsolver-for-ai-agents/)
-- [CapSolver Agent tools](https://docs.capsolver.com/en/guide/ai/agent-tools/)
-- [CapSolver quick start](https://docs.capsolver.com/en/guide/ai/introduction-and-quick-start/)
+- [Current MCP documentation](https://docs.capsolver.com/en/guide/mcp/overview/)
 - [Browser Use custom tools](https://docs.browser-use.com/open-source/customize/tools/add)
 
 ## Responsible use
