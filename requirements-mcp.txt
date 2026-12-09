@@ -1,2 +1,2 @@
-capsolver-mcp==0.2.0
-mcp==1.30.0
+capsolver-mcp>=0.2,<1
+mcp>=1.30,<2
