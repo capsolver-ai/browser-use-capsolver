@@ -73,7 +73,16 @@ async def read_label(client, sample, request_id):
     if not task_id:
         raise RuntimeError(f"No task ID returned. Keep request ID {request_id}.")
     if data.get("state") == "processing":
-        data = structured(await client.call_tool("wait_for_result", {"task_id": task_id, "timeout": 60}))
+        try:
+            reply = await client.call_tool("wait_for_result", {"task_id": task_id, "timeout": 60})
+        except Exception as exc:
+            raise RuntimeError(
+                f"Wait failed ({type(exc).__name__}). Check existing task {task_id} before submitting again."
+            ) from exc
+        try:
+            data = structured(reply)
+        except RuntimeError as exc:
+            raise RuntimeError(f"{exc}. Check existing task {task_id} before submitting again.") from exc
     text = (data.get("solution") or {}).get("text")
     if data.get("state") != "ready" or data.get("task_id") != task_id or not isinstance(text, str) or not text.strip():
         raise RuntimeError(f"No readable label returned. Keep task ID {task_id}.")

@@ -1,10 +1,23 @@
 # Browser Use with CapSolver MCP
 
-Read a printed inventory label with CapSolver MCP, then submit it in a local form with Browser Use. The browser is restricted to the loopback address. The form server checks the label and a fresh form identifier. The program reports success only after the server accepts the submission.
+Use Browser Use with CapSolver MCP to read an inventory label and enter it into a local form. The browser stays on the loopback address. The server checks the label and a fresh form identifier before reporting success.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Run the browser demo with a real label | [Quick start](#quick-start) |
+| Check the account connection without opening a browser | [Check the account connection](#check-the-account-connection) |
+| Reuse the tool registration in your own code | [How the integration works](#how-the-integration-works) |
 
 ## Quick start
 
-Use Python 3.11 or later in the Python 3 series. From the repository root, create separate environments for the Browser Use client and the MCP server. Their Python MCP dependencies differ.
+These commands use a macOS or Linux shell and require Python 3.11 or later in the Python 3 series. Clone the repository with a GitHub account that has access.
+
+```bash
+git clone https://github.com/capsolver-ai/browser-use-capsolver.git
+cd browser-use-capsolver
+```
+
+Create separate environments for the Browser Use client and the MCP server. Their Python MCP dependencies differ.
 
 ```bash
 python3 -m venv .venv
@@ -64,7 +77,11 @@ async def read_inventory_label() -> str:
     nonlocal record
     async with lock:
         if record is None:
-            record = await read_label(client, sample, request_id)
+            try:
+                record = await read_label(client, sample, request_id)
+            except RuntimeError as exc:
+                print(exc, file=sys.stderr, flush=True)
+                raise
     return prefix + "-" + record["text"]
 ```
 
@@ -86,6 +103,17 @@ Local form accepted. Image: Folder.png Text: folder Mode: provider
 | `Missing configuration` | Export the variable named in the message in the same shell as the run command. Use the table above to see which variables the selected command needs. |
 | The MCP process cannot start or cannot import `capsolver_mcp` | Check that `CAPSOLVER_MCP_PYTHON` points to `.venv-mcp/bin/python` and that you installed `requirements-mcp.txt` in that environment. Then run the balance check to verify the connection independently of the browser. |
 | The balance check works but the model request fails | Check the OpenAI key, access to the selected model, and support for tool calls. A balance check does not contact OpenAI. |
+| Waiting for a result fails after a task ID was returned | Keep the task ID and the reported error. Check the existing task before starting a new run, which may submit another billable request. |
 | Recognition succeeds but the form is not accepted | Look for `POST /submit` in the server log. A 400 means the submitted value failed validation. If no POST was logged, check whether the agent reached the Submit step. The field needs the full value returned by the action, including the form identifier. |
 
-See [the example files](examples/README.md) and the [MCP getting started guide](https://docs.capsolver.com/en/guide/mcp/getting-started/).
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| [examples/quickstart.py](examples/quickstart.py) | Registers the Browser Use actions and provides the balance command. |
+| [examples/label_flow.py](examples/label_flow.py) | Opens the MCP session, reads the balance, and submits and checks image-recognition tasks. |
+| [examples/inventory_form.py](examples/inventory_form.py) | Serves the local form and validates submissions. |
+| [examples/samples/](examples/samples/) | Contains the printed labels used by the demo. |
+| [tests/](tests/) | Checks the form, task errors and MCP tool discovery without paid requests. |
+
+See the [MCP getting started guide](https://docs.capsolver.com/en/guide/mcp/getting-started/) for server setup. For repository questions, see [support](SUPPORT.md) or [contributing](CONTRIBUTING.md).

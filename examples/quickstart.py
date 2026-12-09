@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import sys
 
 from browser_use import Agent, Browser, ChatOpenAI, Tools
 from inventory_form import local_form
@@ -30,7 +31,11 @@ async def main(balance_only=False):
                 nonlocal record
                 async with lock:
                     if record is None:
-                        record = await read_label(client, sample, request_id)
+                        try:
+                            record = await read_label(client, sample, request_id)
+                        except RuntimeError as exc:
+                            print(exc, file=sys.stderr, flush=True)
+                            raise
                 return prefix + "-" + record["text"]
 
             browser = Browser("chromium", headless=True, allowed_domains=["127.0.0.1"])
