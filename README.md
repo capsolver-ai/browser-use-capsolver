@@ -4,14 +4,14 @@ Read a printed inventory label with CapSolver MCP, then submit it in a local for
 
 ## Quick start
 
-Use Python 3.11. From the repository root, create separate environments for the Browser Use client and the MCP server. Their Python MCP dependencies differ.
+Use Python 3.11 or later in the Python 3 series. From the repository root, create separate environments for the Browser Use client and the MCP server. Their Python MCP dependencies differ.
 
 ```bash
-python3.11 -m venv .venv
+python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/browser-use install
 
-python3.11 -m venv .venv-mcp
+python3 -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install -r requirements-mcp.txt
 export CAPSOLVER_MCP_PYTHON="$PWD/.venv-mcp/bin/python"
 ```
@@ -23,7 +23,7 @@ Export the variables below in the same shell you will use to run the example. Th
 | `CAPSOLVER_MCP_PYTHON` | Required | Required | Absolute path to the server environment's Python executable, as set above. |
 | `CAPSOLVER_API_KEY` | Required | Required | Your CapSolver API key. The local MCP server uses it to call the provider. |
 | `OPENAI_API_KEY` | Required | Unused | Your OpenAI API key. Browser Use uses it to run the agent. |
-| `OPENAI_MODEL` | Required | Unused | A model that supports tool calls. The live example was verified with `gpt-4.1-mini`. |
+| `OPENAI_MODEL` | Required | Unused | Choose an OpenAI model that supports tool calls. |
 
 [.env.example](.env.example) lists the variable names. The script reads the shell environment and does not load that file automatically. Keep real keys out of the repository.
 
