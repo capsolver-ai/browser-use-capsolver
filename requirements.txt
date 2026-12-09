@@ -1,3 +1,1 @@
-capsolver-core @ git+https://github.com/capsolver-ai/capsolver-core.git
-capsolver-agent @ git+https://github.com/capsolver-ai/capsolver-agent.git
-browser-use
+browser-use==1.0.9

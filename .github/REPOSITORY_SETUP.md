@@ -1,9 +1,9 @@
 # GitHub repository setup
 
-- Description: `Runnable Browser Use examples for calling CapSolver Agent tools in authorized browser workflows.`
-- Website: `https://docs.capsolver.com/en/guide/ai/agent-tools/`
-- Visibility: `Private` until the examples pass review
+- Description: `Read inventory labels through CapSolver MCP and verify a local form submission with Browser Use.`
+- Website: `https://docs.capsolver.com/en/guide/mcp/overview/`
+- Visibility: `Public`
 - Repository type: examples only; no PyPI publishing
 - Required check: `Demo checks`
 
-Topics: `capsolver`, `browser-use`, `ai-agents`, `agent-tools`, `browser-automation`, `captcha`, `examples`, `python`, `llm`, `web-automation`.
+Topics: `capsolver`, `browser-use`, `mcp`, `ocr`, `browser-automation`, `python`.

@@ -14,9 +14,13 @@ class DemoRepositoryTests(unittest.TestCase):
         for path in EXAMPLES:
             compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
-    def test_examples_use_capsolver_agent(self) -> None:
-        source = "\n".join(path.read_text(encoding="utf-8") for path in EXAMPLES)
-        self.assertIn("capsolver_agent", source)
+    def test_stdio_configuration_and_assets(self) -> None:
+        helper = (ROOT / "examples" / "label_flow.py").read_text()
+        self.assertIn("stdio_client", helper)
+        self.assertIn('"CAPSOLVER_OFFLINE": "0"', helper)
+        for stem in ("Folder", "Paper", "Pencil"):
+            image = ROOT / "examples" / "samples" / (stem + ".png")
+            self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_repository_is_not_a_distribution_package(self) -> None:
         self.assertFalse((ROOT / "pyproject.toml").exists())

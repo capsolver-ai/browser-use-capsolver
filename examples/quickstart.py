@@ -1,51 +1,50 @@
-"""Register CapSolver Agent as Browser Use actions."""
-
 import asyncio
-import json
-import os
 
-from browser_use import Agent, ChatOpenAI, Tools
-from capsolver_agent import create_executor
-
-
-tools = Tools()
-capsolver = create_executor()
+from browser_use import Agent, Browser, ChatOpenAI, Tools
+from inventory_form import local_form
+from label_flow import new_request, pick_label, read_label, required, session_for
 
 
-@tools.action(
-    description=(
-        "Solve a supported CAPTCHA for a lawful, user-authorized browser workflow. "
-        "Call this only when the page URL, CAPTCHA type, and site key are known."
-    )
-)
-async def solve_captcha(captcha_type: str, website_url: str, website_key: str) -> str:
-    result = await capsolver.execute(
-        "solve_captcha",
-        {
-            "captcha_type": captcha_type,
-            "website_url": website_url,
-            "website_key": website_key,
-        },
-    )
-    return json.dumps(result, ensure_ascii=False)
+async def main():
+    python, _, model = required("CAPSOLVER_MCP_PYTHON", "OPENAI_API_KEY", "OPENAI_MODEL")
+    sample, request_id = pick_label(), new_request()
+    async with session_for(python) as client:
+        with local_form(sample) as (origin, prefix, accepted):
+            tools = Tools()
+            record = None
+            lock = asyncio.Lock()
 
+            @tools.action("Read the office label for this local inventory form.")
+            async def read_inventory_label() -> str:
+                nonlocal record
+                async with lock:
+                    if record is None:
+                        record = await read_label(client, sample, request_id)
+                return prefix + "-" + record["text"]
 
-@tools.action(description="Return the current CapSolver account balance.")
-async def get_capsolver_balance() -> str:
-    result = await capsolver.execute("get_balance", {})
-    return json.dumps(result, ensure_ascii=False)
-
-
-async def main() -> None:
-    agent = Agent(
-        task=os.getenv(
-            "DEMO_TASK",
-            "Open an authorized test page and use CapSolver only if a supported CAPTCHA blocks the workflow.",
-        ),
-        llm=ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini")),
-        tools=tools,
-    )
-    await agent.run()
+            browser = Browser("chromium", headless=True, allowed_domains=["127.0.0.1"])
+            try:
+                agent = Agent(
+                    task=(
+                        "Call read_inventory_label once, then execute the following browser Python "
+                        "cell. Replace LABEL_VALUE with the exact string returned by the tool. "
+                        "Use the literal as returned, including the prefix.\n"
+                        f"new_tab({origin + '/'!r})\n"
+                        "wait_for_load()\n"
+                        "js(\"document.querySelector('input[name=response]').focus()\")\n"
+                        "type_text(LABEL_VALUE)\n"
+                        "js(\"document.querySelector('button[type=submit]').click()\")\n"
+                        "Then read the page text and finish."
+                    ),
+                    llm=ChatOpenAI(model=model), browser=browser, tools=tools, judge=False,
+                )
+                await agent.run(max_steps=10, timeout=120)
+                if record is None or not accepted.is_set():
+                    raise RuntimeError("The inventory form did not accept a provider result.")
+                print("Local form accepted.", "Image:", sample.name, "Text:", record["text"],
+                      "Mode:", record["execution_mode"])
+            finally:
+                await browser.stop()
 
 
 if __name__ == "__main__":
