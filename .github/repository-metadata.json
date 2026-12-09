@@ -1,9 +1,16 @@
 {
   "name": "browser-use-capsolver",
   "owner": "capsolver-ai",
-  "description": "Runnable Browser Use examples for calling CapSolver Agent tools in authorized browser workflows.",
-  "homepage": "https://docs.capsolver.com/en/guide/ai/agent-tools/",
-  "topics": ["capsolver", "browser-use", "ai-agents", "agent-tools", "browser-automation", "captcha", "examples", "python", "llm", "web-automation"],
+  "description": "Read inventory labels through CapSolver MCP and verify a local form submission with Browser Use.",
+  "homepage": "https://docs.capsolver.com/en/guide/mcp/overview/",
+  "topics": [
+    "capsolver",
+    "browser-use",
+    "mcp",
+    "ocr",
+    "browser-automation",
+    "python"
+  ],
   "visibility": "private",
   "status": "demo"
 }

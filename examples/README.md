@@ -1,7 +1,7 @@
-# Examples
+# Example files
 
-`quickstart.py` registers two Browser Use actions backed by the public `capsolver-agent` API: `solve_captcha` and `get_balance`.
+Run [quickstart.py](quickstart.py) from the repository root using the instructions in the [README](../README.md).
 
-The example contains no Browser Use-specific CapSolver package. Browser Use supplies the agent runtime, while `capsolver-agent` supplies schemas and execution.
-
-Run it from the repository root after installing `requirements.txt` and exporting the variables shown in `.env.example`.
+- [label_flow.py](label_flow.py) starts the MCP server over stdio, submits one bundled inventory label, checks the live provider result, and provides a read-only balance query.
+- [inventory_form.py](inventory_form.py) serves the local form and validates the submitted field.
+- [samples](samples/) contains the three printed labels used by the example.
