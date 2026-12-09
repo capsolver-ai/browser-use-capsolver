@@ -1,89 +1,86 @@
-# Browser Use with CapSolver MCP
+# Browser Use + CapSolver MCP examples
 
-A Browser Use agent reads a printed inventory label through CapSolver's Model Context Protocol (MCP) server, enters the result in a local form, and clicks **Submit**. The demo reports success only when the form server accepts the entry.
+[![Demo repository](https://img.shields.io/badge/type-runnable%20demo-0A7BBB)](#repository-scope)
+[![CI](https://github.com/capsolver-ai/browser-use-capsolver/actions/workflows/ci.yml/badge.svg)](https://github.com/capsolver-ai/browser-use-capsolver/actions/workflows/ci.yml)
+[![License: ISC](https://img.shields.io/badge/license-ISC-green.svg)](LICENSE)
 
-| Run mode | What it does | Service usage |
-| --- | --- | --- |
-| `--balance` | Read the CapSolver account balance. | No browser, model call, or recognition task. |
-| Default | Run the browser agent and submit the local form. | Live model and image recognition. |
+Run a Browser Use agent that reads an inventory label through CapSolver MCP and submits a local form.
 
-Model calls and image recognition may incur charges. [View the runnable example](examples/quickstart.py).
+> This is an examples repository. It is not a separately published Python package and does not contain another CapSolver SDK.
+
+## Repository scope
+
+| This repository contains | This repository does not contain |
+| --- | --- |
+| Browser Use action registration | A `browser-use-capsolver` PyPI package |
+| Runnable integration examples | A second implementation of label recognition |
+| Environment and CI templates | Independent SDK releases or versioning |
+
+## How it works
+
+1. The Browser Use action sends a bundled image to the MCP server over standard input and output (stdio).
+2. The server returns the recognized text. If the task is still processing, the action waits on the same task ID.
+3. The agent enters the form identifier and text, then clicks **Submit**. The local server validates both before the example prints `Local form accepted.`
 
 ## Quick start
 
-The example starts the MCP server as a local process and communicates over standard input and output (stdio). No MCP server URL is required.
-
-Use Python 3.11 or later in the Python 3 series. Run the commands below in a macOS or Linux shell. Cloning this private repository requires a GitHub account with access.
+Use Python 3.11 or later and a CapSolver API key. The agent also needs an OpenAI key and a model that supports tool calls. Run these commands in a macOS or Linux shell.
 
 ```bash
 git clone https://github.com/capsolver-ai/browser-use-capsolver.git
 cd browser-use-capsolver
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-Browser Use and the MCP server need separate Python environments because their dependencies differ. Install the server and point the client at its interpreter.
-
-```bash
-python3 -m venv .venv-mcp
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+browser-use install
+python -m venv .venv-mcp
 .venv-mcp/bin/python -m pip install -r requirements-mcp.txt
 export CAPSOLVER_MCP_PYTHON="$PWD/.venv-mcp/bin/python"
 ```
 
-Set `CAPSOLVER_API_KEY` in the current shell. [`.env.example`](.env.example) lists the variable names. The script reads exported shell variables and does not load this file automatically. Keep real keys out of Git.
+The browser client and MCP server use separate Python environments because their dependencies differ. Export `CAPSOLVER_API_KEY`, `OPENAI_API_KEY`, and `OPENAI_MODEL` in the same shell. See [`.env.example`](.env.example) for the variable names.
 
-### Check the account connection
+Use `python examples/quickstart.py --balance` for a balance check without a model call. Run `python examples/quickstart.py` for the live browser example. Model calls and image recognition may incur charges.
 
-```bash
-.venv/bin/python examples/quickstart.py --balance
+## Key integration code
+
+```python
+@tools.action("Read the current CapSolver balance only when requested.")
+async def get_capsolver_balance() -> str:
+    return str(await account_balance(client))
 ```
 
-A successful check prints `CapSolver balance:` and the amount. This command only needs the server interpreter and your CapSolver key.
+See [`examples/quickstart.py`](examples/quickstart.py) for the complete example.
 
-### Run the browser demo
+## Available CapSolver actions
 
-Also export `OPENAI_API_KEY` and `OPENAI_MODEL`. Choose an OpenAI model that supports tool calls. Install the browser once, then start the agent.
+- `read_inventory_label` reads the bundled image and returns the value for the local form.
+- `get_capsolver_balance` reads the account balance on request.
 
-```bash
-.venv/bin/browser-use install
-.venv/bin/python examples/quickstart.py
-```
-
-### What a successful run looks like
-
-Example output for one bundled image:
+## Project layout
 
 ```text
-POST /submit -> 200
-Local form accepted. Image: Folder.png Text: folder Mode: provider
+examples/quickstart.py   Browser Use action registration and agent run
+examples/label_flow.py   MCP setup and result handling
+requirements.txt         Browser Use client dependencies
+requirements-mcp.txt     Standalone MCP server dependencies
+tests/test_demo.py        Offline structure and syntax checks
+.github/workflows/ci.yml  Demo validation on supported Python versions
 ```
 
-The image is selected at runtime and can change between runs. The first line confirms that the local form server accepted the submission. The second identifies the image, recognized text, and live provider mode.
+## Documentation
 
-## How the integration works
+- [Current MCP documentation](https://docs.capsolver.com/en/guide/mcp/overview/)
+- [Browser Use custom tools](https://docs.browser-use.com/open-source/customize/tools/add)
 
-[quickstart.py](examples/quickstart.py) registers a Browser Use action named `read_inventory_label`. The action sends a bundled image through the MCP server and returns the form identifier together with the recognized text. Browser Use types that value into the local form and clicks **Submit**. The server validates both parts before the agent reports success.
+## Responsible use
 
-## Troubleshooting
+Use these examples only for lawful, user-authorized automation that respects the target site's terms and policies. Never commit API keys, cookies, proxy credentials, solved tokens, or private target data.
 
-| Symptom | What to check |
-| --- | --- |
-| `Missing configuration` | Export the named variable in the same shell as the run command. |
-| The MCP process cannot start | Verify that `CAPSOLVER_MCP_PYTHON` points to the interpreter where you installed `requirements-mcp.txt`. |
-| The form never reports success | Check the local server log. An HTTP 400 means the form rejected the value. If no POST appears, the browser did not complete submission. |
-| The model request fails | Check access to the model named in `OPENAI_MODEL` and confirm that it supports tool calls. |
-| Waiting for recognition fails after a task ID is returned | Keep the task ID and check the existing task before running again. A new run can submit another billable task. |
+## Contributing and support
 
-## Tests and source
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SUPPORT.md](SUPPORT.md), and [SECURITY.md](SECURITY.md).
 
-Run the local checks from the repository root. They do not submit paid recognition tasks.
+## License and attribution
 
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-```
-
-- [Example files](examples/README.md) and [sample images](examples/samples/)
-- [MCP connection and result handling](examples/label_flow.py)
-- [Local form and server-side validation](examples/inventory_form.py)
-- [CapSolver MCP setup guide](https://docs.capsolver.com/en/guide/mcp/getting-started/)
-- [Support](SUPPORT.md) and [contributing](CONTRIBUTING.md)
+Licensed under the [ISC License](LICENSE). Browser Use is a third-party project. This repository is maintained by CapSolver and is not affiliated with or endorsed by Browser Use.
