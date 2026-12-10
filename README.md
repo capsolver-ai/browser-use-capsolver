@@ -42,6 +42,10 @@ The browser client and MCP server use separate Python environments because their
 
 Use `python examples/quickstart.py --balance` for a balance check without a model call. Run `python examples/quickstart.py` for the live browser example. Model calls and image recognition may incur charges.
 
+## Troubleshooting
+
+If the MCP server does not start, tools are missing, or you run into authentication or task errors, see the [CapSolver MCP troubleshooting guide](https://docs.capsolver.com/en/guide/mcp/troubleshooting/).
+
 ## Key integration code
 
 ```python
