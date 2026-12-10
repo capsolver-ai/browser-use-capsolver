@@ -2,7 +2,7 @@
 
 - Description: `Read inventory labels through CapSolver MCP and verify a local form submission with Browser Use.`
 - Website: `https://docs.capsolver.com/en/guide/mcp/overview/`
-- Visibility: `Private`
+- Visibility: `Public`
 - Repository type: examples only; no PyPI publishing
 - Required check: `Demo checks`
 

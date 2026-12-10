@@ -11,6 +11,6 @@
     "browser-automation",
     "python"
   ],
-  "visibility": "private",
+  "visibility": "public",
   "status": "demo"
 }
